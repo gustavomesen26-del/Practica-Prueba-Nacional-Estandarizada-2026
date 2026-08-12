@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Español - Práctica PNE MEP</title>
+    <style>
+        :root {
+            --bg-color: #fdf8f6;
+            --text-color: #2d3748;
+            --card-bg: #ffffff;
+            --primary: #c53030;
+            --primary-light: #fff5f5;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.7;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+        header { text-align: center; padding: 20px 0; border-bottom: 2px solid #feb2b2; margin-bottom: 20px; }
+        nav { margin-bottom: 20px; }
+        
+        button.btn-nav {
+            background-color: white; border: 1px solid #fc8181; border-radius: 6px; padding: 0; cursor: pointer;
+        }
+        button.btn-nav a { display: block; padding: 10px 18px; color: var(--primary); text-decoration: none; font-weight: bold; }
+
+        .intro-card, .quiz-card, .result-card {
+            background: var(--card-bg); padding: 25px; border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 25px; border-left: 5px solid var(--primary);
+        }
+
+        .question-box { margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color); }
+        .text-excerpt {
+            background-color: #f7fafc; border-left: 4px solid #cbd5e0; padding: 15px;
+            margin-bottom: 15px; font-style: italic; font-size: 0.95rem; border-radius: 0 6px 6px 0;
+        }
+        .question-text { font-weight: bold; margin-bottom: 12px; font-size: 1.05rem; }
+        .options-label {
+            display: block; margin: 8px 0; padding: 10px 14px; border-radius: 6px;
+            background: #f7fafc; border: 1px solid #edf2f7; cursor: pointer; transition: all 0.2s;
+        }
+        .options-label:hover { background: var(--primary-light); border-color: #feb2b2; }
+        .btn-submit { background-color: var(--primary); color: white; border: none; padding: 14px 24px; font-size: 1.1rem; border-radius: 6px; cursor: pointer; width: 100%; font-weight: bold; }
+        .incorrect-review { background-color: #fff5f5; border: 1px solid #feb2b2; padding: 12px; margin-top: 10px; border-radius: 6px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav><button class="btn-nav"><a href="index.html">Volver a página principal</a></button></nav>
+
+        <header>
+            <h1>Módulo de Español</h1>
+            <p>Análisis de Textos Literarios y No Literarios - MEP Costa Rica</p>
+        </header>
+
+        <div class="intro-card">
+            <h2>Temas Evaluados y Criterios de Análisis</h2>
+            <p>Esta prueba contiene fragmentos extensos tomados de literatura costarricense e hispanoamericana, así como artículos ensayísticos e informativos[cite: 1]:</p>
+            <ul>
+                <li><strong>Análisis inferencial y literal:</strong> Interpretación de la visión de mundo, intencionalidad del emisor e ideas implícitas/explícitas.</li>
+                <li><strong>Recursos literarios:</strong> Metáforas, prosopopeyas, símiles y registros del habla (coloquial, culto, técnico).</li>
+                <li><strong>Morfosintaxis y Cohesión:</strong> Uso de conectores lógicos, relaciones anafóricas y concordancia en fragmentos argumentativos.</li>
+            </ul>
+        </div>
+
+        <form id="quizForm" class="quiz-card">
+            <h2>Cuestionario de Análisis Comprensivo (20 Preguntas)</h2>
+            <div id="questionsContainer"></div>
+            <button type="button" class="btn-submit" onclick="evaluarQuiz()">Finalizar y Ver Calificación</button>
+        </form>
+
+        <div id="resultCard" class="result-card" style="display: none;">
+            <h2>Resultados de la Práctica</h2>
+            <p id="scoreText"></p>
+            <div id="reviewContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        const preguntasEspanol = [
+            {
+                text: "«La selva caribeña no es solo un conjunto de vegetación exuberante; es un monstruo devorador que traga hombres y escupe sus huesos deshechos por la malaria y el trabajo forzado en las fincas bananeras. Allí, bajo el sofocante vapor verde, la Compañía no pagaba con moneda nacional, sino con fichas de latón que solo tenían valor en sus propios comisariatos. El peón costarricense, atraído por falsas promesas de riqueza, descubría pronto que su vida entera quedaba empeñada en una deuda interminable.» (Inspirado en 'Mamita Yunai' de Carlos Luis Fallas)",
+                q: "1. Con base en el texto anterior, ¿cuál es el núcleo de la crítica socioeconómica planteada por el autor?",
+                a: [
+                    "La falta de tecnología agrícola en la selva caribeña costarricense.",
+                    "La explotación laboral y la subordinación económica mediante el sistema de fichas.",
+                    "El impacto ambiental destructivo de las bananeras sobre los árboles nativos.",
+                    "La preferencia de los peones por trabajar en zonas rurales en vez de urbanas."
+                ],
+                correct: 1
+            },
+            {
+                text: "«Dicen que en aquellos tiempos lejanos, cuando Tío Conejo andaba haciendo de las suyas por los campos de Costa Rica, se le ocurrió la peregrina idea de engañar a Tío Tigre diciéndole que se avecinaba un huracán destructor. Para 'salvarlo', ofreció amarrarlo fuertemente al tronco de un roble robusto. Tío Tigre, temblando de pavor ante la falsa amenaza, aceptó la ayuda sin sospechar la treta.» (Adaptación de 'Cuentos de mi tía Panchita' de Carmen Lyra)",
+                q: "2. En el fragmento anterior, el comportamiento de Tío Conejo representa dentro de la literatura tradicional costarricense:",
+                a: [
+                    "La ingenuidad y vulnerabilidad del campesino ante las fuerzas naturales.",
+                    "La astucia popular que se impone mediante el ingenio sobre la fuerza bruta.",
+                    "La desesperación de los animales ante la tala indiscriminada del bosque.",
+                    "El respeto ciego hacia las jerarquías y las autoridades del pueblo."
+                ],
+                correct: 1
+            },
+            {
+                text: "«El avance vertiginoso de los sistemas de inteligencia artificial generativa ha desatado un debate ético sin precedentes. Mientras los defensores de la tecnología argumentan que estas herramientas democratizan la creación de contenidos y optimizan la productividad laboral, diversos colectivos de artistas e investigadores advierten que la automatización sin regulación amenaza con precarizar el trabajo intelectual, propagar desinformación masiva a través de contenidos sintéticos y erosionar el pensamiento crítico en las aulas de secundaria.» (Artículo de divulgación contemporáneo)",
+                q: "3. ¿Cuál es la idea central expuesta en el texto no literario anterior?",
+                a: [
+                    "Las inteligencias artificiales deben prohibirse de forma definitiva en la educación.",
+                    "La IA genera opiniones unánimes de rechazo en el ámbito artístico y académico.",
+                    "Existen visiones encontradas entre el beneficio productivo de la IA y sus riesgos ético-sociales.",
+                    "La productividad laboral es el único factor relevante a evaluar en el desarrollo tecnológico."
+                ],
+                correct: 2
+            },
+            {
+                text: "«El pueblo dormía bajo un manto denso de niebla fría. Las casas de adobo, alineadas a lo largo del camino de piedra, parecían espectros petrificados guardando el secreto del valle. De repente, el canto estridente de un gallo rasgó el silencio de la madrugada, anunciando que la jornada del campesino comenzaba antes de que el primer rayo de sol asomara por el volcán.» (Inspirado en la literatura costumbrista de Joaquín García Monge)",
+                q: "4. ¿Qué figura literaria predomina en la expresión destacada 'Las casas de adobo... parecían espectros petrificados'?",
+                a: ["Metáfora", "Símil o comparación", "Prosopopeya", "Hipérbole"],
+                correct: 1
+            },
+            {
+                text: "«Un estudio reciente del Instituto de Políticas Ambientales reveló que el uso indiscriminado de plásticos de un solo uso en las zonas urbanas de Costa Rica ha saturado los cauces fluviales. Por consiguiente, los ecosistemas marinos del Pacífico sufren una degradación irreversible en sus arrecifes de coral. Además, la acumulación de microplásticos en la fauna marina amenaza con ingresar a la cadena alimenticia humana a mediano plazo.»",
+                q: "5. En el texto anterior, el conector lógico 'Por consiguiente' cumple la función gramatical de:",
+                a: [
+                    "Introducir una objeción a la idea presentada anteriormente.",
+                    "Establecer una relación de causa y efecto entre la contaminación urbana y el impacto marino.",
+                    "Añadir un ejemplo secundario para ilustrar el problema del plástico.",
+                    "Concluir definitivamente la discusión sobre el uso del plástico."
+                ],
+                correct: 1
+            },
+            {
+                text: "«Cundió la alarma en el trapiche. La gruesa Catalina, con los brazos chorreando dulce y el rostro bañado en sudor, gritaba pidiendo auxilio mientras la rueda de madera crujía amenazando con aplastar la caña. Cundinamarca, el viejo peón de la finca, corrió con la agilidad que sus años aún le permitían para trancar la palanca de madera.» (Tomado de 'El moto' de Joaquín García Monge)",
+                q: "6. Según el tipo de registro del habla y la ambientación reflejada en la narración, el texto corresponde a un estilo:",
+                a: ["Técnico - Científico", "Coloquial y Costumbrista", "Formal - Diplomático", "Periodístico Informativo"],
+                correct: 1
+            },
+            {
+                text: "«La libertad de prensa no es un privilegio concedido por los gobiernos a los periodistas, sino un derecho fundamental e inalienable de las sociedades democráticas. Cuando un Estado intenta censurar las fuentes de información o acosar a los medios independientes, no solo vulnera el trabajo del gremio comunicador, sino que aletarga el juicio crítico del ciudadano, transformándolo en un sujeto pasivo e indocumentado.» (Fragmento de Ensayo Político)",
+                q: "7. ¿Cuál es el propósito argumentativo fundamental del autor del ensayo?",
+                a: [
+                    "Defender la prensa como pilar esencial para la fiscalización ciudadana en democracia.",
+                    "Explicar los requisitos académicos para ejercer el periodismo profesional.",
+                    "Justificar la intervención estatal cuando los medios difunden noticias falsas.",
+                    "Criticar la falta de interés de los ciudadanos modernos por leer periódicos."
+                ],
+                correct: 0
+            },
+            {
+                text: "«El sol de mediodía caía como plomo derretido sobre los techos de lata de la barriada. Las calles polvorientas y vacías reflejaban un calor sofocante que hacía que el aire vibrara como una ilusión óptica.»",
+                q: "8. La figura literaria presente en la frase 'El sol de mediodía caía como plomo derretido' corresponde a:",
+                a: ["Prosopopeya", "Hipérbole", "Símil", "Anáfora"],
+                correct: 2
+            },
+            {
+                text: "«A pesar de que las inversiones en infraestructura vial han aumentado en los últimos tres años, el congestionamiento en la Gran Área Metropolitana continúa empeorando. Los expertos afirman que esto se debe al crecimiento desmedido del parque vehicular privado y a la ausencia de un sistema de transporte público intermodal eficiente.»",
+                q: "9. De la lectura del texto no literario anterior se infiere de manera lógica que:",
+                a: [
+                    "El aumento en la inversión vial es la causa directa del tráfico.",
+                    "La solución al congestionamiento no depende únicamente de construir más carreteras.",
+                    "Los ciudadanos costarricenses prefieren no utilizar automóviles privados.",
+                    "El transporte público actual es el más moderno de la región Centroamericana."
+                ],
+                correct: 1
+            },
+            {
+                text: "«La noche derramó su manto estrellado sobre la cordillera, arrullando los murmullos del río que cantaba viejas melodías de piedra y espuma.»",
+                q: "10. Las expresiones 'La noche derramó su manto' y 'el río que cantaba' corresponden al uso de la figura denominada:",
+                a: ["Símil", "Prosopopeya o Personificación", "Epíteto", "Metonimia"],
+                correct: 1
+            },
+            {
+                text: "«No cabe duda de que la educación es el motor principal del desarrollo humano; sin embargo, en muchas regiones vulnerables, la falta de conectividad digital y equipamiento tecnológico perpetúa la brecha de oportunidades entre los jóvenes de zonas rurales y urbanas.»",
+                q: "11. ¿Qué relación semántica establece el conector 'sin embargo' en el enunciado?",
+                a: ["Confirmación de la idea principal.", "Adición de un argumento secundario.", "Oposición o contraste frente a la premisa inicial.", "Causa directa del problema educativo."],
+                correct: 2
+            },
+            {
+                text: "«Era un hombre enjuto, de tez curtida por el sol y manos llenas de callosidades que atestiguaban décadas de labranza ininterrumpida. Su mirada, sin embargo, conservaba una chispa de juventud e indisciplina que desafiaba su avanzada edad.»",
+                q: "12. El fragmento anterior utiliza como recurso descriptivo predominante la:",
+                a: ["Etopeya (descripción moral/psicológica)", "Prosopografía (descripción física)", "Retrato (combinación física y de carácter)", "Topografía (descripción de paisaje)"],
+                correct: 2
+            },
+            {
+                text: "«La literatura costarricense del siglo XX capturó las transformaciones sociales vividas tras la llegada de las compañías bananeras y la consolidación del Estado social de derecho. Autores como Carlos Luis Fallas, Carmen Lyra y Fabián Dobles dieron voz a los sectores marginados mediante relatos caracterizados por el realismo social.»",
+                q: "13. Según el texto expositivo, el Realismo Social en Costa Rica se caracterizó por:",
+                a: [
+                    "Ignorar los problemas del campo para enfocarse en la vida de la alta burguesía.",
+                    "Denunciar las injusticias sociales y visibilizar a las clases trabajadoras.",
+                    "Escribir cuentos fantásticos alejados del contexto histórico nacional.",
+                    "Utilizar únicamente un lenguaje técnico importado de Europa."
+                ],
+                correct: 1
+            },
+            {
+                text: "«Caminar por el bosque nuboso de Monteverde al amanecer es presenciar la danza de la neblina abrazando los helechos arborescentes. El aire huele a tierra mojada y musgo ancestral, mientras los cantos invisibles de las aves tejen una sinfonía natural que envuelve al caminante.»",
+                q: "14. El tipo de discurso predominante en el texto anterior es fundamentalmente:",
+                a: ["Argumentativo", "Descriptivo - Poético", "Instructivo", "Científico - Analítico"],
+                correct: 1
+            },
+            {
+                text: "«El informe de gestión reveló que los recursos asignados a las becas estudiantiles no fueron ejecutados en su totalidad debido a trabas burocráticas en la recepción de documentos. Esta ineficiencia administrativa afectó directamente a cientos de estudiantes de bajos ingresos que requerían el subsidio para continuar sus estudios.»",
+                q: "15. ¿Cuál es el problema fundamental expuesto en la nota informativa?",
+                a: [
+                    "La falta de estudiantes interesados en solicitar becas académicas.",
+                    "La mala distribución del presupuesto nacional dedicado a la construcción de aulas.",
+                    "La burocracia administrativa que impidió la entrega completa de becas necesitadas.",
+                    "El aumento desmedido de los costos de la matrícula en la educación superior."
+                ],
+                correct: 2
+            },
+            {
+                text: "«'¡Qué amarga es la incertidumbre!', exclamó la anciana mirando fijamente a través de la ventana desgastada, esperando un correo que sabía en el fondo que nunca llegaría.»",
+                q: "16. En la oración '¡Qué amarga es la incertidumbre!', el adjetivo 'amarga' está utilizado en sentido:",
+                a: ["Literal o denotativo", "Figurado o connotativo", "Científico", "Morfosintáctico"],
+                correct: 1
+            },
+            {
+                text: "«El desarrollo de energías limpias como la geotérmica y la eólica ha posicionado a Costa Rica como un referente global en sostenibilidad ambiental. No obstante, el sector transporte continúa siendo altamente dependiente de los combustibles fósiles, representando la mayor fuente de emisiones de carbono del país.»",
+                q: "17. ¿Qué paradoja o contradicción pone en evidencia la lectura anterior?",
+                a: [
+                    "El país produce poca energía pero consume mucho petróleo.",
+                    "A pesar del liderazgo en energía renovable, el transporte sigue contaminando fuertemente.",
+                    "Las energías eólica y geotérmica son más caras que los derivados del petróleo.",
+                    "Costa Rica no cuenta con políticas de protección ambiental en sus leyes."
+                ],
+                correct: 1
+            },
+            {
+                text: "«Los estudiantes de último año, impulsados por un profundo compromiso con su comunidad escolar, organizaron una jornada de reforestación en las áreas verdes del colegio, logrando sembrar más de cien árboles nativos en un solo fin de semana.»",
+                q: "18. Identifique el sujeto gramatical completo en la oración dada:",
+                a: ["Un profundo compromiso", "Los estudiantes de último año, impulsados por un profundo compromiso con su comunidad escolar", "Las áreas verdes del colegio", "Más de cien árboles nativos"],
+                correct: 1
+            },
+            {
+                text: "«El reloj de la sala marcaba las doce con un tictac monótono y pesado. Cada golpe del péndulo parecía retumbar en el pecho de María como el anuncio implacable del paso del tiempo.»",
+                q: "19. La atmósfera emocional creada en el texto narrativo transmite una sensación de:",
+                a: ["Alegría y euforia desmedida", "Angustia, tensión o impaciencia", "Entusiasmo por el futuro", "Serenidad y descanso absoluto"],
+                correct: 1
+            },
+            {
+                text: "«Un ensayo académico no busca dogmatizar ni imponer verdades absolutas, sino abrir horizontes de reflexión mediante argumentos sólidos, citas verificables y una estructura coherente que invite al lector a cuestionar sus propios prejuicios.»",
+                q: "20. De acuerdo con el texto, la finalidad esencial del ensayo académico es:",
+                a: ["Memorizar conceptos técnicos sin debatirlos.", "Fomentar el pensamiento crítico y la reflexión argumentada en el lector.", "Entretener con historias fantásticas e imaginarias.", "Redactar normas de obligatorio cumplimiento legal."],
+                correct: 1
+            }
+        ];
+
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+            preguntasEspanol.forEach((p, idx) => {
+                let optionsHTML = '';
+                p.a.forEach((opt, oIdx) => {
+                    optionsHTML += `<label class="options-label"><input type="radio" name="q${idx}" value="${oIdx}"> ${opt}</label>`;
+                });
+                container.innerHTML += `
+                    <div class="question-box">
+                        ${p.text ? `<div class="text-excerpt">${p.text}</div>` : ''}
+                        <div class="question-text">${p.q}</div>
+                        ${optionsHTML}
+                    </div>
+                `;
+            });
+        }
+
+        function evaluarQuiz() {
+            let score = 0;
+            let reviewHTML = '';
+            preguntasEspanol.forEach((p, idx) => {
+                const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+                const userAns = selected ? parseInt(selected.value) : -1;
+                if (userAns === p.correct) {
+                    score++;
+                } else {
+                    reviewHTML += `
+                        <div class="incorrect-review">
+                            <strong>Falló la pregunta ${idx + 1}:</strong> ${p.q}<br>
+                            <em>Tu respuesta:</em> ${userAns === -1 ? "Sin responder" : p.a[userAns]}<br>
+                            <span style="color: green;"><em>Respuesta correcta:</em> ${p.a[p.correct]}</span>
+                        </div>
+                    `;
+                }
+            });
+
+            const resultCard = document.getElementById('resultCard');
+            resultCard.style.display = 'block';
+            document.getElementById('scoreText').innerHTML = `<strong>Calificación: ${score} / ${preguntasEspanol.length}</strong> (${((score/preguntasEspanol.length)*100).toFixed(1)}%)`;
+            document.getElementById('reviewContainer').innerHTML = reviewHTML === '' ? '<p style="color:green; font-weight:bold;">¡Excelente análisis! Respondiste todas las preguntas correctamente.</p>' : '<h3>Revisión de Errores:</h3>' + reviewHTML;
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        window.onload = renderQuestions;
+    </script>
+</body>
+</html>

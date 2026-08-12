@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ciencias Naturales - Práctica PNE MEP</title>
+    <style>
+        :root {
+            --bg-color: #f0fdf4;
+            --text-color: #166534;
+            --card-bg: #ffffff;
+            --primary: #15803d;
+            --primary-light: #dcfce7;
+            --border-color: #bbf7d0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: #1e293b;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+        header { text-align: center; padding: 20px 0; border-bottom: 2px solid var(--border-color); margin-bottom: 20px; }
+        nav { margin-bottom: 20px; }
+        button.btn-nav { background-color: white; border: 1px solid var(--primary); border-radius: 6px; padding: 0; cursor: pointer; }
+        button.btn-nav a { display: block; padding: 10px 18px; color: var(--primary); text-decoration: none; font-weight: bold; }
+        
+        .intro-card, .quiz-card, .result-card {
+            background: var(--card-bg); padding: 25px; border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 25px; border-left: 5px solid var(--primary);
+        }
+
+        .question-box { margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid #e2e8f0; }
+        .case-box {
+            background-color: #f0fdf4; border-left: 4px solid var(--primary); padding: 12px 15px;
+            margin-bottom: 12px; font-size: 0.95rem; border-radius: 0 6px 6px 0;
+        }
+        .question-text { font-weight: bold; margin-bottom: 10px; font-size: 1.02rem; }
+        .options-label { display: block; margin: 8px 0; padding: 10px 14px; border-radius: 6px; background: #f0fdf4; border: 1px solid #dcfce7; cursor: pointer; }
+        .options-label:hover { background: var(--primary-light); }
+        .btn-submit { background-color: var(--primary); color: white; border: none; padding: 14px 24px; font-size: 1.1rem; border-radius: 6px; cursor: pointer; width: 100%; font-weight: bold; }
+        .incorrect-review { background-color: #fff5f5; border: 1px solid #feb2b2; padding: 12px; margin-top: 10px; border-radius: 6px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav><button class="btn-nav"><a href="index.html">Volver a página principal</a></button></nav>
+
+        <header>
+            <h1>Módulo de Ciencias Naturales</h1>
+            <p>Física, Química y Biología - MEP Costa Rica</p>
+        </header>
+
+        <div class="intro-card">
+            <h2>Temas Evaluados y Criterios Científicos</h2>
+            <p>Preguntas aplicadas mediante análisis de casos experimentales e indagación científica[cite: 1]:</p>
+            <ul>
+                <li><strong>Física:</strong> Análisis vectorial, leyes del movimiento de Newton y cinemática en contextos cotidianos[cite: 1].</li>
+                <li><strong>Química:</strong> Clasificación de la materia, métodos de separación de mezclas y reactividad de elementos[cite: 1].</li>
+                <li><strong>Biología:</strong> Genética mendeliana, adaptaciones de la biodiversidad tica y teorías evolutivas[cite: 1].</li>
+            </ul>
+        </div>
+
+        <form id="quizForm" class="quiz-card">
+            <h2>Cuestionario Integrado de Ciencias (20 Preguntas)</h2>
+            <div id="questionsContainer"></div>
+            <button type="button" class="btn-submit" onclick="evaluarQuiz()">Finalizar y Ver Calificación</button>
+        </form>
+
+        <div id="resultCard" class="result-card" style="display: none;">
+            <h2>Resultados de la Práctica</h2>
+            <p id="scoreText"></p>
+            <div id="reviewContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        const preguntasCiencias = [
+            {
+                case: "Un laboratorio de geofísica analiza el desplazamiento de una falla tectónica en el Pacífico de Costa Rica. Se registra que la placa se movió 4.5 cm con una dirección exacta de N 35° O. Otro equipo mide una masa de roca acumulada de 1200 kg a una temperatura de 24 °C.",
+                q: "1. (Física) Identifique cuál de las mediciones anteriores corresponde a una magnitud escalar y cuál a una magnitud vectorial.",
+                a: [
+                    "El desplazamiento es vectorial; la masa y la temperatura son escalares.",
+                    "El desplazamiento y la masa son vectoriales; la temperatura es escalar.",
+                    "Todas las magnitudes mencionadas son vectoriales.",
+                    "El desplazamiento es escalar; la masa y la temperatura son vectoriales."
+                ],
+                correct: 0
+            },
+            {
+                case: "Un vehículo eléctrico realiza una prueba en una pista recta. Partiendo del reposo (v0 = 0 m/s), alcanza una velocidad de 24 m/s en un intervalo de tiempo de 6 segundos con aceleración constante.",
+                q: "2. (Física) Determine el valor numérico de la aceleración del vehículo y la distancia total recorrida en ese lapso.",
+                a: [
+                    "Aceleración = 4 m/s²; Distancia = 72 metros.",
+                    "Aceleración = 6 m/s²; Distancia = 144 metros.",
+                    "Aceleración = 2 m/s²; Distancia = 48 metros.",
+                    "Aceleración = 4 m/s²; Distancia = 144 metros."
+                ],
+                correct: 0
+            },
+            {
+                case: "En un experimento escolar se tiene una mezcla líquida heterogénea formada por agua, aceite vegetal y pequeñas partículas de arena en el fondo del recipiente. Se requiere separar completamente los tres componentes.",
+                q: "3. (Química) ¿Cuál es la secuencia correcta de métodos físicos de separación que deben aplicarse?",
+                a: [
+                    "Primero una filtración para separar la arena; luego una decantación para separar el agua del aceite.",
+                    "Primero una destilación simple; luego una evaporación del residuo sólido.",
+                    "Aplicar magnetización para la arena y filtración para los líquidos.",
+                    "Efectuar una centrifugación única sin necesidad de filtrar ni decantar."
+                ],
+                correct: 0
+            },
+            {
+                case: "En las plantas de guisantes, el color amarillo de la semilla (A) es dominante sobre el color verde (a). Un agricultor realiza un cruce de prueba entre dos plantas heterocigotas de semillas amarillas (Aa x Aa).",
+                q: "4. (Biología) Determine la probabilidad fenotípica de obtener plantas con semillas de color verde en la descendencia (F1).",
+                a: ["75% verde", "50% verde", "25% verde", "0% verde"],
+                correct: 2
+            },
+            {
+                case: "Las iguanas marinas de las Islas Galápagos poseen glándulas nasales especiales que les permiten excretar el exceso de sal consumida al alimentarse de algas sumergidas en el mar, además de tener una coloración oscura que absorbe el calor solar rápidamente.",
+                q: "5. (Biología) La presencia de las glándulas excretores de sal y la coloración oscura representan respectivamente adaptaciones de tipo:",
+                a: [
+                    "Fisiológica (funcionamiento interno) y Morfológica (estructura física).",
+                    "Conductual y Etológica.",
+                    "Anatómica únicamente en ambos casos.",
+                    "Genética recesiva artificial."
+                ],
+                correct: 0
+            },
+            {
+                case: "Un objeto de 10 kg de masa reposa sobre una superficie horizontal lisa. Se le aplica una fuerza horizontal neta de 30 N durante 4 segundos.",
+                q: "6. (Física) De acuerdo con las Leyes de Newton, ¿cuál es la velocidad que alcanza el objeto al cabo de los 4 segundos?",
+                a: ["3 m/s", "12 m/s", "30 m/s", "120 m/s"],
+                correct: 1
+            },
+            {
+                case: "El agua salada del mar es una disolución transparente donde la sal (cloruro de sodio) se encuentra totalmente disuelta sin que sus partículas se depositen en el fondo.",
+                q: "7. (Química) El agua de mar purificada y filtrada se clasifica químicamente como:",
+                a: ["Un elemento puro.", "Una mezcla heterogénea.", "Una mezcla homogénea (disolución).", "Un compuesto químico puro."],
+                correct: 2
+            },
+            {
+                case: "Durante el siglo XIX, Jean-Baptiste Lamarck proponía que las jirafas desarrollaron cuellos largos debido al estiramiento continuo para alcanzar las hojas altas, heredando este rasgo adquirido a sus hijos.",
+                q: "8. (Biología) ¿Por qué la comunidad científica actual rechaza la teoría de Lamarck en favor del Neodarwinismo?",
+                a: [
+                    "Porque las jirafas no comen hojas de árboles altos.",
+                    "Porque los caracteres adquiridos por el uso de un órgano no alteran el ADN germinal ni se heredan.",
+                    "Porque Lamarck no utilizó fósiles en sus investigaciones.",
+                    "Porque Darwin demostró que el cuello de las jirafas nunca ha cambiado de tamaño."
+                ],
+                correct: 1
+            },
+            {
+                case: "Se disuelven 20 gramos de azúcar (sacarosa) en 180 gramos de agua purificada a temperatura ambiente.",
+                q: "9. (Química) Determine el porcentaje en masa (% m/m) del soluto en esta disolución.",
+                a: ["10% m/m", "20% m/m", "11.1% m/m", "5% m/m"],
+                correct: 0
+            },
+            {
+                case: "Un dron de supervisión ambiental vuela en trayectoria rectilínea. Su posición inicial es x = 10 m y 5 segundos después se encuentra en la posición x = 60 m.",
+                q: "10. (Física) La velocidad media desarrollada por el dron durante dicho intervalo equivale a:",
+                a: ["12 m/s", "10 m/s", "50 m/s", "14 m/s"],
+                correct: 1
+            },
+            {
+                case: "Un estudiante observa en el laboratorio tres tubos de ensayo: el primero contiene helio gaseoso (He), el segundo contiene dióxido de carbono (CO2) y el tercero contiene agua salada.",
+                q: "11. (Química) La clasificación correcta de la materia contenida en cada tubo en orden estricto (Tubo 1, Tubo 2 y Tubo 3) es:",
+                a: [
+                    "Elemento, Compuesto, Mezcla.",
+                    "Compuesto, Elemento, Mezcla.",
+                    "Mezcla, Elemento, Compuesto.",
+                    "Elemento, Mezcla, Elemento."
+                ],
+                correct: 0
+            },
+            {
+                case: "En los seres humanos, el albinismo es causado por un gen recesivo autosómico (a). Dos padres con pigmentación normal tienen un primer hijo albino (aa).",
+                q: "12. (Biología) ¿Cuáles son los genotipos obligatorios de ambos padres respecto a este rasgo?",
+                a: ["Ambos son homocigotos dominantes (AA).", "Ambos son heterocigotos (Aa).", "Uno es AA y el otro es aa.", "Ambos son homocigotos recesivos (aa)."],
+                correct: 1
+            },
+            {
+                case: "Un paracaidista de 70 kg cae libremente antes de abrir su paracaídas. En determinado momento, la resistencia del aire hacia arriba iguala exactamente a la fuerza de su peso corporal hacia abajo.",
+                q: "13. (Física) Bajo esta condición de fuerzas equilibradas (Fuerza Neta = 0), la aceleración del paracaidista es:",
+                a: ["9.8 m/s²", "Cero (cae con velocidad terminal constante)", "19.6 m/s²", "Invertida hacia arriba"],
+                correct: 1
+            },
+            {
+                case: "En la tabla periódica, el Potasio (K) se ubica en el Grupo 1 (metales alcalinos) y el Cloro (Cl) en el Grupo 17 (halógenos). Al reaccionar, forman el compuesto KCl.",
+                q: "14. (Química) El tipo de enlace químico formado predominantemente entre el Potasio y el Cloro es:",
+                a: ["Enlace Covalente Apolar", "Enlace Iónico", "Enlace Metálico", "Enlace de Hidrógeno"],
+                correct: 1
+            },
+            {
+                case: "El descubrimiento de fósiles de la especie extinta Archaeopteryx, que presenta plumas como las aves modernas y dientes y cola ósea como los reptiles antiguos, constituye una evidencia evolutiva clave.",
+                q: "15. (Biología) ¿Qué tipo de evidencia evolutiva aporta el hallazgo del Archaeopteryx?",
+                a: [
+                    "Evidencia Paleontológica (forma fósil transicional).",
+                    "Evidencia Biogeográfica únicamente.",
+                    "Prueba de la generación espontánea.",
+                    "Evidencia de la mutación artificial."
+                ],
+                correct: 0
+            },
+            {
+                case: "Un rayo de luz blanca atraviesa un prisma de cristal y se divide en todos los colores del espectro visible (rojo, naranja, amarillo, verde, azul, violeta).",
+                q: "16. (Física) Este fenómeno óptico de descomposición de la luz se conoce como:",
+                a: ["Reflexión especular", "Dispersión / Refracción cromática", "Difracción de ondas sonoras", "Polarización magnética"],
+                correct: 1
+            },
+            {
+                case: "Los elementos Oxígeno (O), Azufre (S) y Selenio (Se) pertenecen al mismo grupo de la Tabla Periódica.",
+                q: "17. (Química) Esta ubicación compartida en la misma columna se debe a que poseen:",
+                a: ["El mismo número de protones en el núcleo.", "La misma cantidad de electrones en su último nivel de energía (electrones de valencia).", "La misma masa atómica exacta.", "El mismo estado físico a temperatura ambiente."],
+                correct: 1
+            },
+            {
+                case: "Las osas polares poseen una gruesa capa de grasa subcutánea y pelaje denso e impermeable para conservar el calor interno en temperaturas bajo cero.",
+                q: "18. (Biología) El proceso fisiológico mediante el cual los organismos mantienen su medio interno en equilibrio constante frente a cambios externos se denomina:",
+                a: ["Fotosíntesis", "Homeostasis", "Glucólisis", "Metamorfosis"],
+                correct: 1
+            },
+            {
+                case: "Un motor realiza un trabajo mecánico de 1200 Joules en un intervalo de tiempo de 4 segundos.",
+                q: "19. (Física) La potencia desarrollada por el motor eléctrico equivale a:",
+                a: ["300 Watts", "4800 Watts", "1200 Watts", "600 Watts"],
+                correct: 0
+            },
+            {
+                case: "Las teorías científicas sobre el origen de la vida postulan que las moléculas orgánicas complejas se formaron a partir de gases primitivos expuestos a descargas eléctricas en la atmósfera primitiva.",
+                q: "20. (Biología) El célebre experimento de laboratorio que demostró la viabilidad de este proceso fue diseñado por:",
+                a: ["Louis Pasteur", "Stanley Miller y Harold Urey", "Gregor Mendel", "Robert Hooke"],
+                correct: 1
+            }
+        ];
+
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+            preguntasCiencias.forEach((p, idx) => {
+                let optionsHTML = '';
+                p.a.forEach((opt, oIdx) => {
+                    optionsHTML += `<label class="options-label"><input type="radio" name="q${idx}" value="${oIdx}"> ${opt}</label>`;
+                });
+                container.innerHTML += `
+                    <div class="question-box">
+                        <div class="case-box">${p.case}</div>
+                        <div class="question-text">${p.q}</div>
+                        ${optionsHTML}
+                    </div>
+                `;
+            });
+        }
+
+        function evaluarQuiz() {
+            let score = 0;
+            let reviewHTML = '';
+            preguntasCiencias.forEach((p, idx) => {
+                const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+                const userAns = selected ? parseInt(selected.value) : -1;
+                if (userAns === p.correct) {
+                    score++;
+                } else {
+                    reviewHTML += `
+                        <div class="incorrect-review">
+                            <strong>Falló la pregunta ${idx + 1}:</strong> ${p.q}<br>
+                            <em>Tu respuesta:</em> ${userAns === -1 ? "Sin responder" : p.a[userAns]}<br>
+                            <span style="color: green;"><em>Respuesta correcta:</em> ${p.a[p.correct]}</span>
+                        </div>
+                    `;
+                }
+            });
+
+            const resultCard = document.getElementById('resultCard');
+            resultCard.style.display = 'block';
+            document.getElementById('scoreText').innerHTML = `<strong>Calificación: ${score} / ${preguntasCiencias.length}</strong> (${((score/preguntasCiencias.length)*100).toFixed(1)}%)`;
+            document.getElementById('reviewContainer').innerHTML = reviewHTML === '' ? '<p style="color:green; font-weight:bold;">¡Excelente dominio de las ciencias!</p>' : '<h3>Revisión de Errores:</h3>' + reviewHTML;
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        window.onload = renderQuestions;
+    </script>
+</body>
+</html>

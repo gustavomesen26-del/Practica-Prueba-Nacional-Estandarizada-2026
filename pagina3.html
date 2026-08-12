@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matemáticas - Práctica PNE MEP</title>
+    <style>
+        :root {
+            --bg-color: #f0f9ff;
+            --text-color: #1e293b;
+            --card-bg: #ffffff;
+            --primary: #0284c7;
+            --primary-light: #e0f2fe;
+            --border-color: #bae6fd;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+        header { text-align: center; padding: 20px 0; border-bottom: 2px solid var(--border-color); margin-bottom: 20px; }
+        nav { margin-bottom: 20px; }
+        button.btn-nav { background-color: white; border: 1px solid var(--primary); border-radius: 6px; padding: 0; cursor: pointer; }
+        button.btn-nav a { display: block; padding: 10px 18px; color: var(--primary); text-decoration: none; font-weight: bold; }
+        
+        .intro-card, .quiz-card, .result-card {
+            background: var(--card-bg); padding: 25px; border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 25px; border-left: 5px solid var(--primary);
+        }
+
+        .question-box { margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid #e2e8f0; }
+        .context-box {
+            background-color: #f8fafc; border-left: 4px solid var(--primary); padding: 12px 15px;
+            margin-bottom: 12px; font-size: 0.95rem; border-radius: 0 6px 6px 0;
+        }
+        .question-text { font-weight: bold; margin-bottom: 10px; font-size: 1.02rem; }
+        .options-label { display: block; margin: 8px 0; padding: 10px 14px; border-radius: 6px; background: #f8fafc; border: 1px solid #e2e8f0; cursor: pointer; }
+        .options-label:hover { background: var(--primary-light); }
+        .btn-submit { background-color: var(--primary); color: white; border: none; padding: 14px 24px; font-size: 1.1rem; border-radius: 6px; cursor: pointer; width: 100%; font-weight: bold; }
+        .incorrect-review { background-color: #fff5f5; border: 1px solid #feb2b2; padding: 12px; margin-top: 10px; border-radius: 6px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav><button class="btn-nav"><a href="index.html">Volver a página principal</a></button></nav>
+
+        <header>
+            <h1>Módulo de Matemáticas</h1>
+            <p>Resolución de Problemas Contextualizados - MEP Costa Rica</p>
+        </header>
+
+        <div class="intro-card">
+            <h2>Temas Evaluados y Criterios Contextuales</h2>
+            <p>Problemas planteados con contextos de modelación matemática reales[cite: 1]:</p>
+            <ul>
+                <li><strong>Geometría Aplicada:</strong> Coordenadas de radares, áreas de terrenos irregulares y polígonos[cite: 1].</li>
+                <li><strong>Modelos de Funciones:</strong> Trayectorias parabólicas, interés compuesto y crecimiento exponencial[cite: 1].</li>
+                <li><strong>Estadística e Inferencia:</strong> Interpretación de distribuciones de datos, percentiles y probabilidad.</li>
+            </ul>
+        </div>
+
+        <form id="quizForm" class="quiz-card">
+            <h2>Cuestionario Contextualizado (20 Preguntas)</h2>
+            <div id="questionsContainer"></div>
+            <button type="button" class="btn-submit" onclick="evaluarQuiz()">Finalizar y Ver Calificación</button>
+        </form>
+
+        <div id="resultCard" class="result-card" style="display: none;">
+            <h2>Resultados de la Práctica</h2>
+            <p id="scoreText"></p>
+            <div id="reviewContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        const preguntasMate = [
+            {
+                context: "Un sistema de radar meteorológico ubicado en una estación del MEP posee una cobertura circular modelada por la ecuación (x - 4)² + (y + 3)² = 36, donde las coordenadas están expresadas en kilómetros. Un barco pesquero envía su posición exacta en el punto P(8, 0).",
+                q: "1. Con base en la información dada, ¿cuál es la ubicación del barco pesquero respecto al alcance del radar?",
+                a: [
+                    "El barco se ubica en el interior de la zona de cobertura.",
+                    "El barco se ubica exactamente sobre el borde límite del radar.",
+                    "El barco se encuentra fuera del alcance del radar (exterior).",
+                    "El barco se encuentra ubicado en el mismo centro del radar."
+                ],
+                correct: 0
+            },
+            {
+                context: "Un proyectil lanzado durante una práctica escolar sigue una trayectoria parabólica dada por la función cuadrática h(t) = -5t² + 20t + 2, donde 'h' representa la altura en metros y 't' el tiempo transcurrido en segundos desde el lanzamiento.",
+                q: "2. Determine la altura máxima alcanzada por el proyectil y el tiempo exacto en que llega a dicha altura.",
+                a: [
+                    "Alcanza 22 metros a los 2 segundos.",
+                    "Alcanza 20 metros a los 4 segundos.",
+                    "Alcanza 18 metros a los 2 segundos.",
+                    "Alcanza 25 metros a los 3 segundos."
+                ],
+                correct: 0
+            },
+            {
+                context: "Una cooperativa estudiantil proyecta que la producción de hortalizas en su invernadero crece exponencialmente según el modelo P(t) = 150 · (2)^(0.5 t), donde P es el número de plantas producidas y 't' es el tiempo medido en meses.",
+                q: "3. ¿Cuántas plantas se habrán producido exactamente al cabo de 4 meses de funcionamiento?",
+                a: ["300 plantas", "450 plantas", "600 plantas", "1200 plantas"],
+                correct: 2
+            },
+            {
+                context: "Un terreno municipal con forma de hexágono regular posee una apotema de 8.66 metros y cada uno de sus lados mide exactamente 10 metros. El municipio desea colocar zacate en toda su superficie.",
+                q: "4. ¿Cuál es el área total del terreno que debe cubrirse con zacate?",
+                a: ["259.8 m²", "500 m²", "173.2 m²", "300 m²"],
+                correct: 0
+            },
+            {
+                context: "Dos carreteras rectilíneas en un plano urbano siguen los trayectos representados por las ecuaciones L1: y = 3x - 7 y L2: 6x - 2y + 4 = 0.",
+                q: "5. Al analizar el comportamiento geométrico de ambas carreteras, se puede afirmar que estas son:",
+                a: ["Perpendiculares entre sí.", "Paralelas.", "Coincidentes exactamente en todos sus puntos.", "Secantes no perpendiculares."],
+                correct: 1
+            },
+            {
+                context: "Un depósito bancario de ¢500 000 se coloca a una tasa de interés compuesto modelada por la fórmula de capitalización A(t) = 500000 · (1.06)^t, donde 't' es el número de años.",
+                q: "6. ¿Cuál será el saldo acumulado en la cuenta al finalizar el segundo año (t = 2)?",
+                a: ["¢530 000", "¢561 800", "¢580 000", "¢600 000"],
+                correct: 1
+            },
+            {
+                context: "Para la construcción de un parque circular, se determina que el perímetro total de la reja perimetral es de 31.42 metros (utilizando π ≈ 3.1416).",
+                q: "7. ¿Cuál es el área interior del parque que estará disponible para los visitantes?",
+                a: ["78.54 m²", "31.42 m²", "100 m²", "50.26 m²"],
+                correct: 0
+            },
+            {
+                context: "La temperatura T (°C) de un horno industrial disminuye de forma lineal según la función T(m) = 200 - 4m, donde 'm' es la cantidad de minutos transcurridos tras apagarlo.",
+                q: "8. ¿Cuántos minutos deben transcurrir para que la temperatura del horno baje hasta los 40 °C?",
+                a: ["30 minutos", "40 minutos", "35 minutos", "50 minutos"],
+                correct: 1
+            },
+            {
+                context: "En un examen estandarizado de admisión aplicado a 1000 estudiantes, la media aritmética de las notas fue de 72 con una desviación estándar de 8. Se sabe que las notas siguen una distribución normal.",
+                q: "9. Aproximadamente, ¿qué porcentaje de estudiantes obtuvo una calificación entre 64 y 80 puntos (un rango de una desviación estándar respecto a la media)?",
+                a: ["50%", "68%", "95%", "99%"],
+                correct: 1
+            },
+            {
+                context: "Un agricultor desea cercar un lote rectangular adyacente a un río, utilizando 120 metros de malla. La función de área utilizable en términos del ancho x es A(x) = 120x - 2x².",
+                q: "10. ¿Qué dimensión del ancho 'x' maximiza el área del lote rectangular?",
+                a: ["20 metros", "30 metros", "40 metros", "60 metros"],
+                correct: 1
+            },
+            {
+                context: "Se analiza el criterio de la función logarítmica f(x) = log₃(x + 2). Se requiere conocer la intersección de su gráfica con el eje de las abscisas (eje X).",
+                q: "11. Las coordenadas del punto de intersección con el eje X corresponden a:",
+                a: ["(-1, 0)", "(1, 0)", "(0, -1)", "(3, 0)"],
+                correct: 0
+            },
+            {
+                context: "Un polígono regular tiene un ángulo interno que mide 140°. Se necesita conocer la cantidad total de diagonales que se pueden trazar dentro de esta figura.",
+                q: "12. ¿Cuántas diagonales en total posee dicho polígono regular?",
+                a: ["20 diagonales", "27 diagonales", "35 diagonales", "14 diagonales"],
+                correct: 1
+            },
+            {
+                context: "Un estudiante analiza la inversa de la función f(x) = (2x + 8) / 5 para determinar el valor de f⁻¹(4).",
+                q: "13. ¿Cuál es el valor numérico obtenido al evaluar f⁻¹(4)?",
+                a: ["6", "12", "4", "10"],
+                correct: 0
+            },
+            {
+                context: "Una empresa transportista evalúa el costo diario C(x) en colones por trasladar 'x' toneladas de mercancía mediante la fórmula C(x) = 15000x + 45000.",
+                q: "14. Si el presupuesto fijado para el transporte de un día es de ¢195 000, ¿cuántas toneladas como máximo se pueden trasladar?",
+                a: ["8 toneladas", "10 toneladas", "12 toneladas", "15 toneladas"],
+                correct: 1
+            },
+            {
+                context: "La recta L1 pasa por los puntos A(2, 5) y B(4, 9). Se requiere encontrar la pendiente de una recta L2 que sea perpendicular a L1.",
+                q: "15. ¿Cuál es la pendiente de la recta L2?",
+                a: ["2", "-2", "1/2", "-1/2"],
+                correct: 3
+            },
+            {
+                context: "Se registran los tiempos (en minutos) que tardan 7 autobuses en completar una ruta: 42, 45, 48, 50, 52, 55, 60.",
+                q: "16. ¿Cuál es el valor del segundo cuartil (Q2 o Mediana) de esta serie de datos?",
+                a: ["48 minutos", "50 minutos", "52 minutos", "51 minutos"],
+                correct: 1
+            },
+            {
+                context: "Se realiza un experimento donde se lanzan simultáneamente dos dados de seis caras numerados del 1 al 6.",
+                q: "17. ¿Cuál es la probabilidad de que la suma de los puntos obtenidos en las caras superiores sea igual a 7?",
+                a: ["1/6", "1/12", "5/36", "7/36"],
+                correct: 0
+            },
+            {
+                context: "Una circunferencia tiene su centro en el punto C(-2, 4) y su radio mide 3 unidades. Si la circunferencia se traslada 5 unidades horizontalmente a la derecha.",
+                q: "18. ¿Cuál es la nueva ecuación de la circunferencia trasladada?",
+                a: ["(x - 3)² + (y - 4)² = 9", "(x + 7)² + (y - 4)² = 9", "(x - 3)² + (y + 4)² = 9", "(x - 5)² + (y - 4)² = 3"],
+                correct: 0
+            },
+            {
+                context: "La población de bacterias en un cultivo de laboratorio se triplica cada 2 horas. Si inicialmente hay 100 bacterias presentes.",
+                q: "19. La función matemática P(t) que modela la cantidad de bacterias en función de las horas 't' transcurridas es:",
+                a: ["P(t) = 100 · 3^(t)", "P(t) = 100 · 3^(t/2)", "P(t) = 300 · 2^(t)", "P(t) = 100 + 3^(2t)"],
+                correct: 1
+            },
+            {
+                context: "Un triángulo equilátero tiene un perímetro de 36 cm. Se desea calcular el área exacta de dicho triángulo.",
+                q: "20. El área del triángulo equilátero corresponde a:",
+                a: ["36√3 cm²", "64 cm²", "18√3 cm²", "72 cm²"],
+                correct: 0
+            }
+        ];
+
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+            preguntasMate.forEach((p, idx) => {
+                let optionsHTML = '';
+                p.a.forEach((opt, oIdx) => {
+                    optionsHTML += `<label class="options-label"><input type="radio" name="q${idx}" value="${oIdx}"> ${opt}</label>`;
+                });
+                container.innerHTML += `
+                    <div class="question-box">
+                        <div class="context-box">${p.context}</div>
+                        <div class="question-text">${p.q}</div>
+                        ${optionsHTML}
+                    </div>
+                `;
+            });
+        }
+
+        function evaluarQuiz() {
+            let score = 0;
+            let reviewHTML = '';
+            preguntasMate.forEach((p, idx) => {
+                const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+                const userAns = selected ? parseInt(selected.value) : -1;
+                if (userAns === p.correct) {
+                    score++;
+                } else {
+                    reviewHTML += `
+                        <div class="incorrect-review">
+                            <strong>Falló la pregunta ${idx + 1}:</strong> ${p.q}<br>
+                            <em>Tu respuesta:</em> ${userAns === -1 ? "Sin responder" : p.a[userAns]}<br>
+                            <span style="color: green;"><em>Respuesta correcta:</em> ${p.a[p.correct]}</span>
+                        </div>
+                    `;
+                }
+            });
+
+            const resultCard = document.getElementById('resultCard');
+            resultCard.style.display = 'block';
+            document.getElementById('scoreText').innerHTML = `<strong>Calificación: ${score} / ${preguntasMate.length}</strong> (${((score/preguntasMate.length)*100).toFixed(1)}%)`;
+            document.getElementById('reviewContainer').innerHTML = reviewHTML === '' ? '<p style="color:green; font-weight:bold;">¡Excelente trabajo matemático! Todo correcto.</p>' : '<h3>Revisión de Errores:</h3>' + reviewHTML;
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        window.onload = renderQuestions;
+    </script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudios Sociales - Práctica PNE MEP</title>
+    <style>
+        :root {
+            --bg-color: #fefce8;
+            --text-color: #334155;
+            --card-bg: #ffffff;
+            --primary: #d97706;
+            --primary-light: #fef3c7;
+            --border-color: #fde68a;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+        header { text-align: center; padding: 20px 0; border-bottom: 2px solid var(--border-color); margin-bottom: 20px; }
+        nav { margin-bottom: 20px; }
+        button.btn-nav { background-color: white; border: 1px solid var(--primary); border-radius: 6px; padding: 0; cursor: pointer; }
+        button.btn-nav a { display: block; padding: 10px 18px; color: var(--primary); text-decoration: none; font-weight: bold; }
+        
+        .intro-card, .quiz-card, .result-card {
+            background: var(--card-bg); padding: 25px; border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 25px; border-left: 5px solid var(--primary);
+        }
+
+        .question-box { margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid #e2e8f0; }
+        .text-excerpt {
+            background-color: #fffbeb; border-left: 4px solid var(--primary); padding: 12px 15px;
+            margin-bottom: 12px; font-size: 0.95rem; border-radius: 0 6px 6px 0; font-style: italic;
+        }
+        .question-text { font-weight: bold; margin-bottom: 10px; font-size: 1.02rem; }
+        .options-label { display: block; margin: 8px 0; padding: 10px 14px; border-radius: 6px; background: #fffbeb; border: 1px solid #fef3c7; cursor: pointer; }
+        .options-label:hover { background: var(--primary-light); }
+        .btn-submit { background-color: var(--primary); color: white; border: none; padding: 14px 24px; font-size: 1.1rem; border-radius: 6px; cursor: pointer; width: 100%; font-weight: bold; }
+        .incorrect-review { background-color: #fff5f5; border: 1px solid #feb2b2; padding: 12px; margin-top: 10px; border-radius: 6px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav><button class="btn-nav"><a href="index.html">Volver a página principal</a></button></nav>
+
+        <header>
+            <h1>Módulo de Estudios Sociales</h1>
+            <p>Análisis Histórico y Geopolítico - MEP Costa Rica</p>
+        </header>
+
+        <div class="intro-card">
+            <h2>Temas Evaluados y Criterios Históricos</h2>
+            <p>Análisis crítico de fuentes primarias, secundarias y procesos geopolíticos globales y costarricenses[cite: 1]:</p>
+            <ul>
+                <li><strong>Imperialismo y Guerras Mundiales:</strong> Reorganización territorial, tratados de paz y totalitarismos[cite: 1].</li>
+                <li><strong>Guerra Fría y Mundo Contemporáneo:</strong> Consecuencias de la bipolaridad y bloques económicos[cite: 1].</li>
+                <li><strong>Costa Rica Contemporánea:</strong> Reformas de los años 40, abolición del ejército y crisis económica de 1980.</li>
+            </ul>
+        </div>
+
+        <form id="quizForm" class="quiz-card">
+            <h2>Cuestionario Extenso de Análisis Histórico (20 Preguntas)</h2>
+            <div id="questionsContainer"></div>
+            <button type="button" class="btn-submit" onclick="evaluarQuiz()">Finalizar y Ver Calificación</button>
+        </form>
+
+        <div id="resultCard" class="result-card" style="display: none;">
+            <h2>Resultados de la Práctica</h2>
+            <p id="scoreText"></p>
+            <div id="reviewContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        const preguntasSociales = [
+            {
+                text: "«La expansión de las potencias europeas durante el último tercio del siglo XIX no respondió únicamente al deseo de prestigio nacional, sino a la imperiosa necesidad de los mercados industrializados de asegurar materias primas baratas (como caucho, petróleo y minerales) y de colocar el excedente de capitales e infraestructuras en territorios coloniales sin competencia.» (Análisis sobre el Imperialismo)",
+                q: "1. De acuerdo con el texto anterior, la causa económica determinante de la expansión imperialista fue:",
+                a: [
+                    "El deseo de promover el libre comercio igualitario entre todos los continentes.",
+                    "La necesidad de abastecer a la industria europea de recursos y ubicar capitales excedentes.",
+                    "La obligación legal impuesta por la Organización de las Naciones Unidas.",
+                    "El crecimiento del turismo internacional hacia las regiones de África y Asia."
+                ],
+                correct: 1
+            },
+            {
+                text: "«Artículo 119. Alemania renuncia a todos sus derechos y títulos sobre sus posesiones de ultramar a favor de las principales potencias aliadas y asociadas... Artículo 231. Los gobiernos aliados declaran y Alemania acepta la responsabilidad de haber causado todos los daños y pérdidas sufridas durante la guerra.» (Tratado de Versalles, 1919)",
+                q: "2. El análisis histórico de las cláusulas del Tratado de Versalles evidencia que sus condiciones extremas generaron:",
+                a: [
+                    "Una era de paz duradera e integración económica en toda Europa Central.",
+                    "Un resentimiento nacionalista en Alemania que facilitó el ascenso del Nazismo.",
+                    "El fortalecimiento de las relaciones diplomáticas entre Alemania y Francia.",
+                    "La disolución inmediata de todos los ejércitos en el continente europeo."
+                ],
+                correct: 1
+            },
+            {
+                text: "«Durante cuatro décadas, el mundo vivió en un frágil equilibrio caracterizado por la carrera armamentista nuclear, la división de Europa por la Cortina de Hierro y el estallido de conflictos indirectos en la periferia como la Guerra de Corea y la Guerra de Vietnam, donde las dos superpotencias medían sus esferas de influencia sin llegar al choque directo.»",
+                q: "3. El escenario geopolítico descrito en el extracto corresponde al periodo conocido como:",
+                a: ["La Pax Romana", "La Paz Armada previa a 1914", "La Guerra Fría", "La Descolonización Africana"],
+                correct: 2
+            },
+            {
+                text: "«En la Costa Rica de 1940, la alianza entre el gobierno de Rafael Ángel Calderón Guardia, la Iglesia Católica liderada por Monseñor Sanabria y el Partido Vanguardia Popular de Manuel Mora Valverde permitió la promulgación del Capítulo de Garantías Sociales y el Código de Trabajo.»",
+                q: "4. ¿Cuál fue el impacto histórico fundamental de esta alianza para la sociedad costarricense?",
+                a: [
+                    "La privatización inmediata de las instituciones públicas educativas.",
+                    "La creación de las bases legales e institucionales para la protección de los trabajadores.",
+                    "El inicio del modelo de monocultivo exclusivo de banano en el Pacífico Sur.",
+                    "La prohibición de los sindicatos y asociaciones solidaristas en el país."
+                ],
+                correct: 1
+            },
+            {
+                text: "«El 1 de diciembre de 1948, en el Cuartel Bellavista, José Figueres Ferrer dio un mazo simbólico sobre las almenas de la muralla, decretando la abolición del ejército como institución permanente en Costa Rica y reasignando el presupuesto militar hacia la educación y la salud.»",
+                q: "5. ¿Qué consecuencia política y social de largo plazo tuvo esta decisión para la democracia costarricense?",
+                a: [
+                    "Vulneró la seguridad fronteriza impidiendo el desarrollo del comercio exterior.",
+                    "Evitó golpes de Estado militares y consolidó la estabilidad institucional y la inversión social.",
+                    "Provocó la intervención militar inmediata de organismos internacionales.",
+                    "Obligó al país a firmar tratados de adhesión obligatoria a bloques armados."
+                ],
+                correct: 1
+            },
+            {
+                text: "«A finales de la década de 1970 y principios de 1980, Costa Rica enfrentó una de sus peores crisis económicas debido a la caída de los precios internacionales del café, el alza desmedida del petróleo y el endeudamiento externo, provocando una devaluación drástica del colón y el aumento de la pobreza.»",
+                q: "6. Como respuesta a esta crisis severa de 1980, el Estado costarricense modificó su estructura económica mediante:",
+                a: [
+                    "La implementación de los Programas de Ajuste Estructural (PAE) y la promoción de exportaciones no tradicionales.",
+                    "El cierre total de las fronteras al comercio exterior y la nacionalización industrial.",
+                    "La adopción del dólar como única moneda oficial de curso legal en el país.",
+                    "La eliminación total de los impuestos sobre el consumo y la venta de bienes."
+                ],
+                correct: 0
+            },
+            {
+                text: "«La Conferencia de Berlín (1884-1885), convocada por el canciller Otto von Bismarck, sentó las reglas para la ocupación del continente africano por parte de las potencias europeas, sin tomar en cuenta la distribución étnica, lingüística ni cultural de las poblaciones nativas.»",
+                q: "7. Una consecuencia directa e histórica de esta repartición territorial en África fue:",
+                a: [
+                    "La consolidación inmediata de la paz entre las tribus nativas africanas.",
+                    "El estallido futuro de conflictos étnicos y guerras civiles tras los procesos de independencia.",
+                    "El desarrollo equitativo de infraestructuras en todo el continente africano.",
+                    "La adopción voluntaria de la religión católica en todos los reinos locales."
+                ],
+                correct: 1
+            },
+            {
+                text: "«Tras el fin de la Segunda Guerra Mundial, el Plan Marshall implementado por Estados Unidos buscaba la reconstrucción económica de Europa Occidental para evitar la propagación de las ideologías comunistas impulsadas por la Unión Soviética.»",
+                q: "8. Este plan económico es un ejemplo claro de estrategia de la Guerra Fría para:",
+                a: ["Fomentar la neutralidad absoluta de los países europeos.", "Consolidar bloques de alianza política y económica bajo la hegemonía estadounidense.", "Promover la disolución de la Organización de las Naciones Unidas.", "Obligar a Europa a pagar los gastos de la guerra a Estados Unidos."],
+                correct: 1
+            },
+            {
+                text: "«El modelo agroexportador costarricense del siglo XIX y principios del XX dependía casi exclusivamente de la venta externa de dos productos principales: el café y el banano. Esta dinámica hacía que la economía nacional fuera sumamente vulnerable a las fluctuaciones de precios del mercado mundial.»",
+                q: "9. ¿Qué medida adoptó el Estado costarricense en la década de 1950 para reducir esta vulnerabilidad?",
+                a: [
+                    "Impulsar el Modelo de Sustitución de Importaciones para diversificar la producción interna.",
+                    "Prohibir la exportación de café y enfocarse solo en el turismo.",
+                    "Aumentar los impuestos únicamente a los pequeños productores locales.",
+                    "Vender las fincas agrícolas a corporaciones exclusivamente estatales."
+                ],
+                correct: 0
+            },
+            {
+                text: "«El proceso de Globalización contemporáneo ha facilitado la libre circulación de capitales, información y productos gracias a las tecnologías de información; sin embargo, también ha provocado la homogeneización cultural y la precarización laboral en diversas regiones.»",
+                q: "10. ¿Cuál es uno de los mayores desafíos socioeconómicos que plantea la globalización para los países en desarrollo?",
+                a: [
+                    "La imposibilidad de acceder a internet en las zonas urbanas.",
+                    "La brecha de desigualdad económica entre países desarrollados y en desarrollo.",
+                    "El aislamiento total de las economías locales del comercio internacional.",
+                    "La desaparición absoluta de las grandes empresas multinacionales."
+                ],
+                correct: 1
+            },
+            {
+                text: "«El Fascismo italiano y el Nacionalsocialismo alemán se caracterizaron por el culto al líder, el control absoluto de los medios de comunicación, la supresión de la oposición política y el recurso constante al terrorismo de Estado.»",
+                q: "11. Estos regímenes se clasifican conceptualmente dentro de la ciencia de la historia como:",
+                a: ["Democracias representativas", "Totalitarismos del siglo XX", "Monarquías parlamentarias", "Anarquismos organizados"],
+                correct: 1
+            },
+            {
+                text: "«La Caída del Muro de Berlín en 1989 y la posterior desintegración de la Unión Soviética en 1991 marcaron el colapso del bloque socialista y el fin de la estructura bipolar del mundo.»",
+                q: "12. Este hito histórico dio paso a un nuevo orden geopolítico caracterizado por:",
+                a: ["El predominio temporal del modelo capitalista y la hegemonía de Estados Unidos.", "La restauración del Imperio Ruso en toda Europa Oriental.", "La prohibición de los tratados de libre comercio en el mundo.", "El inicio de la Segunda Guerra Mundial."],
+                correct: 0
+            },
+            {
+                text: "«En la Constitución de Costa Rica de 1949, se otorgó el rango constitucional a la educación pública como un proceso integral garantizado por el Estado, declarando la educación preescolar, general básica y diversificada como gratuita y costeada por la Nación.»",
+                q: "13. Esta disposición constitucional tuvo como meta estratégica permanente:",
+                a: ["Garantizar la movilidad social y el desarrollo humano mediante el acceso a la educación.", "Reducir el número de escuelas públicas en las zonas costeras.", "Fomentar el cobro obligatorio de matrículas en la educación primaria.", "Impedir el ingreso de estudiantes a las universidades estatales."],
+                correct: 0
+            },
+            {
+                text: "«Durante el periodo colonial en Costa Rica, la escasez de mano de obra indígena, la falta de minerales preciosos y el aislamiento geográfico respecto a la Capitanía General de Guatemala condicionaron una sociedad con marcadas características de subsistencia rural.»",
+                q: "14. ¿Cómo influyeron estas condiciones coloniales según los historiadores en el desarrollo posterior del país?",
+                a: [
+                    "Crearon una aristocracia militar sumamente poderosa y rica.",
+                    "Favorecieron una mayor homogeneidad social y un desarrollo rural más igualitario.",
+                    "Provocaron la invasión inmediata de potencias europeas enemigas de España.",
+                    "Impidieron que Costa Rica lograra su independencia en 1821."
+                ],
+                correct: 1
+            },
+            {
+                text: "«La Gran Depresión económica de 1929 originada en la Bolsa de Valores de Nueva York provocó el colapso del comercio mundial, el desempleo masivo y el cuestionamiento del modelo económico liberal clásico.»",
+                q: "15. ¿Qué teoría económica cobró fuerza para superar la crisis de 1929 proponiendo la intervención del Estado en la economía?",
+                a: ["El Keynesianismo (Estado de Bienestar)", "El Fisiocratismo", "El Mercantilismo puro", "El Laissez-faire absoluto"],
+                correct: 0
+            },
+            {
+                text: "«La Revolución Industrial iniciada en Inglaterra en el siglo XVIII transformó radicalmente las estructuras sociales al provocar la migración masiva del campo a la ciudad y la consolidación de dos nuevas clases sociales.»",
+                q: "16. Las dos clases sociales antagónicas que emergieron de este proceso fueron:",
+                a: ["La burguesía industrial y el proletariado (clase obrera)", "La nobleza feudal y los siervos de la gleba", "Los artesanos y los esclavos", "Los clérigos y los terratenientes"],
+                correct: 0
+            },
+            {
+                text: "«El movimiento de No Alineados, surgido en la Conferencia de Bandung (1955), agrupó a naciones recientemente independizadas de Asia y África que buscaban mantener una posición neutral durante la Guerra Fría.»",
+                q: "17. El objetivo diplomático primordial de los países No Alineados era:",
+                a: ["Unirse militarmente a la OTAN para recibir apoyo financiero.", "Evitar convertirse en peones de las disputas entre Estados Unidos y la URSS.", "Fomentar la creación de nuevas colonias europeas en América Latina.", "Sustituir a la ONU como único organismo mundial."],
+                correct: 1
+            },
+            {
+                text: "«En Costa Rica, la creación del Instituto Costarricense de Electricidad (ICE) en 1949 tuvo como misión desarrollar las fuentes de energía geotérmica e hidroeléctrica y expandir las telecomunicaciones en todo el territorio nacional.»",
+                q: "18. Esta decisión política de la Segunda República permitió:",
+                a: ["Dotar al país de autonomía energética e infraestructura para el desarrollo industrial y social.", "Aumentar la dependencia de la compra de energía a países vecinos.", "Vender los recursos hídricos a empresas extranjeras privadas.", "Reducir la cobertura eléctrica en las áreas rurales."],
+                correct: 0
+            },
+            {
+                text: "«El cambio climático global representa uno de los mayores desafíos ambientales contemporáneos debido al aumento del efecto invernadero provocado por la quema desmedida de combustibles fósiles.»",
+                q: "19. Entre los efectos directos del cambio climático en la geografía humana se encuentra:",
+                a: ["La disminución paulatina del nivel del mar en las costas.", "El incremento de migraciones climáticas por sequías extremas y desastres naturales.", "La congelación constante de los océanos tropicales.", "El aumento inmediato de las cosechas agrícolas globales."],
+                correct: 1
+            },
+            {
+                text: "«La firma de los Acuerdos de Paz de Esquipulas II en la década de 1980, impulsados decididamente por el presidente costarricense Oscar Arias Sánchez, promovió el diálogo y el fin de los conflictos armados en Centroamérica.»",
+                q: "20. Este logro diplomático le valió a Costa Rica y al presidente Arias el reconocimiento internacional con:",
+                a: ["El Premio Nobel de la Paz en 1987.", "La Presidencia permanente de la Conferencia Panamericana.", "El ingreso directo al Consejo de Seguridad sin votación.", "La Medalla de Oro de las Naciones Unidas."],
+                correct: 0
+            }
+        ];
+
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+            preguntasSociales.forEach((p, idx) => {
+                let optionsHTML = '';
+                p.a.forEach((opt, oIdx) => {
+                    optionsHTML += `<label class="options-label"><input type="radio" name="q${idx}" value="${oIdx}"> ${opt}</label>`;
+                });
+                container.innerHTML += `
+                    <div class="question-box">
+                        <div class="text-excerpt">${p.text}</div>
+                        <div class="question-text">${p.q}</div>
+                        ${optionsHTML}
+                    </div>
+                `;
+            });
+        }
+
+        function evaluarQuiz() {
+            let score = 0;
+            let reviewHTML = '';
+            preguntasSociales.forEach((p, idx) => {
+                const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+                const userAns = selected ? parseInt(selected.value) : -1;
+                if (userAns === p.correct) {
+                    score++;
+                } else {
+                    reviewHTML += `
+                        <div class="incorrect-review">
+                            <strong>Falló la pregunta ${idx + 1}:</strong> ${p.q}<br>
+                            <em>Tu respuesta:</em> ${userAns === -1 ? "Sin responder" : p.a[userAns]}<br>
+                            <span style="color: green;"><em>Respuesta correcta:</em> ${p.a[p.correct]}</span>
+                        </div>
+                    `;
+                }
+            });
+
+            const resultCard = document.getElementById('resultCard');
+            resultCard.style.display = 'block';
+            document.getElementById('scoreText').innerHTML = `<strong>Calificación: ${score} / ${preguntasSociales.length}</strong> (${((score/preguntasSociales.length)*100).toFixed(1)}%)`;
+            document.getElementById('reviewContainer').innerHTML = reviewHTML === '' ? '<p style="color:green; font-weight:bold;">¡Excelente desempeño histórico!</p>' : '<h3>Revisión de Errores:</h3>' + reviewHTML;
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        window.onload = renderQuestions;
+    </script>
+</body>
+</html>

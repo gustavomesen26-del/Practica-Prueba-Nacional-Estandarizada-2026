@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba Nacional Estandarizada 2026 - MEP Costa Rica</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #2c3e50;
+            --card-bg: #ffffff;
+            --accent-color: #2563eb;
+            --accent-hover: #1d4ed8;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        button {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        button:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        button a {
+            display: block;
+            padding: 12px 20px;
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        .btn-calc {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .btn-calc:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Preparación Prueba Nacional Estandarizada 2026</h1>
+            <p class="subtitle">Panel de Control General del Estudiante - MEP Costa Rica</p>
+        </header>
+
+        <nav>
+            <button><a href="pagina2.html">Ir a página 2 (Español)</a></button>
+            <button><a href="pagina3.html">Ir a página 3 (Matemáticas)</a></button>
+            <button><a href="pagina4.html">Ir a página 4 (Estudios Sociales)</a></button>
+            <button><a href="pagina5.html">Ir a página 5 (Ciencias)</a></button>
+            <button><a href="pagina6.html">Ir a página 6 (Cívica)</a></button>
+        </nav>
+
+        <div class="card">
+            <h2>Calculadora de Nota de Presentación y Requerido en Pruebas</h2>
+            <p>Ingresa tus promedios anuales para calcular tu nota de presentación según las normas del MEP.</p>
+            <div class="form-group">
+                <label for="nota10">Promedio Anual de 10° Año (0 - 100):</label>
+                <input type="number" id="nota10" min="0" max="100" placeholder="Ej: 85">
+            </div>
+            <div class="form-group">
+                <label for="nota11">Promedio Anual de 11° Año (0 - 100):</label>
+                <input type="number" id="nota11" min="0" max="100" placeholder="Ej: 88">
+            </div>
+            <button class="btn-calc" onclick="calcularNota()">Calcular Rendimiento</button>
+
+            <div id="resultado" class="result-box">
+                <h3>Resumen de Ponderación</h3>
+                <p id="txtPresentacion"></p>
+                <p id="txtRequerido"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calcularNota() {
+            const n10 = parseFloat(document.getElementById('nota10').value);
+            const n11 = parseFloat(document.getElementById('nota11').value);
+
+            if (isNaN(n10) || isNaN(n11) || n10 < 0 || n10 > 100 || n11 < 0 || n11 > 100) {
+                alert("Por favor, ingrese notas válidas entre 0 y 100.");
+                return;
+            }
+
+            const promedioNotas = (n10 + n11) / 2;
+            const notaPresentacionPonderada = (promedioNotas * 0.50); // 50% nota de presentación
+            const notaMinimaAprobacion = 70.0;
+            const requierePNE = notaMinimaAprobacion - notaPresentacionPonderada;
+            const porcentajeExamenNecesario = (requierePNE / 50.0) * 100;
+
+            const divResult = document.getElementById('resultado');
+            divResult.style.display = 'block';
+
+            document.getElementById('txtPresentacion').innerHTML = 
+                `<strong>Nota de Presentación (50%):</strong> ${notaPresentacionPonderada.toFixed(2)} pts de 50 pts posibles (Promedio base: ${promedioNotas.toFixed(2)}).`;
+
+            if (porcentajeExamenNecesario <= 0) {
+                document.getElementById('txtRequerido').innerHTML = 
+                    `<strong>Estado:</strong> ¡Felicidades! Con tu nota de presentación ya has alcanzado la nota mínima de aprobación (70).`;
+            } else if (porcentajeExamenNecesario > 100) {
+                document.getElementById('txtRequerido').innerHTML = 
+                    `<strong>Estado:</strong> Requieres ${porcentajeExamenNecesario.toFixed(2)}% en las Pruebas Nacionales. Consulta la normativa de convocatorias de tu centro educativo.`;
+            } else {
+                document.getElementById('txtRequerido').innerHTML = 
+                    `<strong>Meta para Pruebas (50% restante):</strong> Necesitas obtener al menos un <strong>${porcentajeExamenNecesario.toFixed(2)}%</strong> de promedio en las Pruebas Nacionales Estandarizadas para alcanzar el 70 global.`;
+            }
+        }
+    </script>
+</body>
+</html>

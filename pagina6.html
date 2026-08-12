@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Educación Cívica - Práctica PNE MEP</title>
+    <style>
+        :root {
+            --bg-color: #faf5ff;
+            --text-color: #581c87;
+            --card-bg: #ffffff;
+            --primary: #7e22ce;
+            --primary-light: #f3e8ff;
+            --border-color: #e9d5ff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: #1e293b;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+        header { text-align: center; padding: 20px 0; border-bottom: 2px solid var(--border-color); margin-bottom: 20px; }
+        nav { margin-bottom: 20px; }
+        button.btn-nav { background-color: white; border: 1px solid var(--primary); border-radius: 6px; padding: 0; cursor: pointer; }
+        button.btn-nav a { display: block; padding: 10px 18px; color: var(--primary); text-decoration: none; font-weight: bold; }
+        
+        .intro-card, .quiz-card, .result-card {
+            background: var(--card-bg); padding: 25px; border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 25px; border-left: 5px solid var(--primary);
+        }
+
+        .question-box { margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid #e2e8f0; }
+        .text-excerpt {
+            background-color: #faf5ff; border-left: 4px solid var(--primary); padding: 12px 15px;
+            margin-bottom: 12px; font-size: 0.95rem; border-radius: 0 6px 6px 0; font-style: italic;
+        }
+        .question-text { font-weight: bold; margin-bottom: 10px; font-size: 1.02rem; }
+        .options-label { display: block; margin: 8px 0; padding: 10px 14px; border-radius: 6px; background: #faf5ff; border: 1px solid #f3e8ff; cursor: pointer; }
+        .options-label:hover { background: var(--primary-light); }
+        .btn-submit { background-color: var(--primary); color: white; border: none; padding: 14px 24px; font-size: 1.1rem; border-radius: 6px; cursor: pointer; width: 100%; font-weight: bold; }
+        .incorrect-review { background-color: #fff5f5; border: 1px solid #feb2b2; padding: 12px; margin-top: 10px; border-radius: 6px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav><button class="btn-nav"><a href="index.html">Volver a página principal</a></button></nav>
+
+        <header>
+            <h1>Módulo de Educación Cívica</h1>
+            <p>Formación Ciudadana y Democracia - MEP Costa Rica</p>
+        </header>
+
+        <div class="intro-card">
+            <h2>Temas Evaluados y Criterios Institucionales</h2>
+            <p>Análisis de casos prácticos, normativa constitucional y cultura democrática[cite: 1]:</p>
+            <ul>
+                <li><strong>Regímenes Políticos e Ideologías:</strong> Democracia, autoritarismo, fascismo, socialismo y liberalismo[cite: 1].</li>
+                <li><strong>Mecanismos de Participación:</strong> Sufragio, el TSE, plebiscito, referéndum y rendición de cuentas[cite: 1].</li>
+                <li><strong>Régimen Municipal y Derechos Humanos:</strong> Autonomía cantonal, Constitución de 1949 y cultura de paz[cite: 1].</li>
+            </ul>
+        </div>
+
+        <form id="quizForm" class="quiz-card">
+            <h2>Cuestionario Extenso de Formación Ciudadana (20 Preguntas)</h2>
+            <div id="questionsContainer"></div>
+            <button type="button" class="btn-submit" onclick="evaluarQuiz()">Finalizar y Ver Calificación</button>
+        </form>
+
+        <div id="resultCard" class="result-card" style="display: none;">
+            <h2>Resultados de la Práctica</h2>
+            <p id="scoreText"></p>
+            <div id="reviewContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        const preguntasCivica = [
+            {
+                text: "«En un Estado democrático de derecho, las autoridades públicas no pueden actuar según su propio arbitrio o voluntad, sino que están estrictamente sujetas a lo dispuesto expresamente por la Constitución Política y las leyes dictadas por el parlamento.»",
+                q: "1. El principio constitucional descrito en el texto anterior se conoce como:",
+                a: ["Principio de Legalidad", "Soberanía Popular Absoluta", "Inmunidad Parlamentaria", "Autonomía Municipal"],
+                correct: 0
+            },
+            {
+                text: "«Un grupo de vecinos de un cantón costarricense está inconforme con la gestión del alcalde actual y considera que ha incumplido gravemente sus deberes de mantenimiento vial y transparencia. Deciden organizarse para solicitar formalmente la remoción de su cargo mediante una consulta popular cantonal.»",
+                q: "2. ¿Cuál es el mecanismo legal de participación ciudadana a nivel municipal que permite revocar el mandato del alcalde?",
+                a: ["Referéndum nacional", "Plebiscito cantonal", "Cabildo abierto informativo", "Moción de censura parlamentaria"],
+                correct: 1
+            },
+            {
+                text: "«Artículo 9. El Gobierno de la República es popular, representativo, participativo, alternativo y responsable. Lo ejercen tres Poderes distintos e independientes entre sí: Ejecutivo, Legislativo y Judicial.» (Constitución Política de Costa Rica)",
+                q: "3. La división e independencia de los tres Poderes de la República en Costa Rica tiene como finalidad primordial:",
+                a: [
+                    "Aumentar el número de funcionarios contratados por el Estado.",
+                    "Garantizar el control mutuo y evitar la concentración autoritaria del poder en una sola persona.",
+                    "Impedir que la ciudadanía participe en las elecciones nacionales.",
+                    "Acelerar la aprobación de impuestos sin discusión pública."
+                ],
+                correct: 1
+            },
+            {
+                text: "«Durante un proceso electoral nacional en Costa Rica, el Tribunal Supremo de Elecciones (TSE) asume el mando de la Fuerza Pública para garantizar el orden público, la transparencia y la equidad entre los partidos políticos participantes.»",
+                q: "4. ¿Con cuánta anticipación al día de los comicios la Fuerza Pública pasa a depender exclusivamente del TSE?",
+                a: ["Desde el mismo día de la votación.", "Seis meses antes de las elecciones.", "Desde la convocatoria formal a elecciones.", "Un mes antes del día del sufragio."],
+                correct: 2
+            },
+            {
+                text: "«La ideología política que sostiene que los medios de producción (fábricas, tierras, recursos) deben ser administrados colectivamente por la sociedad o el Estado para eliminar la explotación de clases y garantizar una distribución equitativa se denomina:»",
+                q: "5. ¿A qué corriente del pensamiento político corresponde esta definición?",
+                a: ["Liberalismo clásico", "Socialismo / Socialdemocracia", "Fascismo", "Anarcocapitalismo"],
+                correct: 1
+            },
+            {
+                text: "«Una comunidad rural costarricense sufre la contaminación severa de su única fuente de agua potable debido al vertido ilegal de químicos de una fábrica privada. Al no obtener respuesta oportuna de las autoridades locales, interponen un recurso directo ante la Sala Constitucional.»",
+                q: "6. ¿Qué garantía constitucional rápida y efectiva protege el derecho a un ambiente sano y a la salud en este caso?",
+                a: ["Recurso de Hábeas Corpus", "Recurso de Amparo", "Juicio Ordinario Civil", "Acción de Inconstitucionalidad"],
+                correct: 1
+            },
+            {
+                text: "«El concepto de 'Ciudadanía Activa' implica que las personas no limiten su participación democrática al acto de votar cada cuatro años, sino que se involucren de forma continua en su comunidad.»",
+                q: "7. ¿Cuál de las siguientes acciones representa un ejemplo concreto de ciudadanía activa en el ámbito local?",
+                a: [
+                    "Ignorar las convocatorias del comité de vecinos por falta de tiempo.",
+                    "Participar en las sesiones del Consejo Municipal y fiscalizar el uso del presupuesto participativo.",
+                    "Pagar impuestos con retraso de forma deliberada.",
+                    "Delegar todas las soluciones del barrio en la policía de tránsito."
+                ],
+                correct: 1
+            },
+            {
+                text: "«En Costa Rica, el gobierno municipal está compuesto por el Alcalde (órgano ejecutivo) y el Consejo Municipal (órgano deliberativo integrado por regidores). Ambas figuras son electas popularmente por la ciudadanía del cantón.»",
+                q: "8. ¿Cada cuántos años se celebran las elecciones municipales para renovar estos cargos locales?",
+                a: ["Cada 2 años", "Cada 4 años", "Cada 5 años", "Cada 6 años"],
+                correct: 1
+            },
+            {
+                text: "«El régimen político autoritario que gobernó Alemania entre 1933 y 1945 implantó la persecución sistemática de minorías, la supresión total de libertades individuales y una doctrina de superioridad racial.»",
+                q: "9. Este régimen histórico es el ejemplo paradigmático de la ideología denominada:",
+                a: ["Nacionalsocialismo (Nazismo)", "Liberalismo moderno", "Democracia Cristiana", "Socialismo Fabiano"],
+                correct: 0
+            },
+            {
+                text: "«La Defensoría de los Habitantes es un órgano adscrito a la Asamblea Legislativa que actúa con independencia funcional para velar porque la administración pública funcione con eficiencia y respetando los derechos de las personas.»",
+                q: "10. ¿Cuál de las siguientes situaciones PUEDE ser investigada directamente por la Defensoría de los Habitantes?",
+                a: [
+                    "Un conflicto de linderos entre dos vecinos de un mismo terreno.",
+                    "La mala atención o atrasos injustificados en el otorgamiento de citas en un hospital público de la CCSS.",
+                    "El despido de un empleado en una tienda de ropa privada.",
+                    "Una discusión familiar sobre herencias."
+                ],
+                correct: 1
+            },
+            {
+                text: "«El sufragio en Costa Rica es universal, directo, secreto y obligatorio para todos los ciudadanos inscritos en el padrón electoral.»",
+                q: "11. ¿Qué norma garantiza que una persona con discapacidad visual pueda ejercer su derecho al voto sin perder el secreto de su elección?",
+                a: [
+                    "Dictar su voto en voz alta frente a los miembros de mesa.",
+                    "Utilizar la plantilla en sistema Braille facilitada obligatoriamente por el TSE.",
+                    "Votar exclusivamente por correo electrónico semanas antes.",
+                    "Ceder su derecho de voto al presidente de la mesa electoral."
+                ],
+                correct: 1
+            },
+            {
+                text: "«Un Estado de Derecho se diferencia de una dictadura principalmente en que en el primero existen garantías procesales, división de poderes y respeto a los Derechos Humanos recogidos en la Constitución.»",
+                q: "12. De acuerdo con este principio, en un Estado de Derecho una persona acusada de un delito tiene derecho a:",
+                a: ["Ser juzgada inmediatamente sin presentar pruebas de defensa.", "El debido proceso y la presunción de inocencia hasta que se demuestre su culpabilidad.", "Ser expulsada del país sin un juicio previo.", "Permanecer encarcelada indefinidamente sin la presencia de un abogado."],
+                correct: 1
+            },
+            {
+                text: "«La negociación colectiva, el diálogo social, el arbitraje y la mediación son herramientas esenciales utilizadas en las democracias contemporáneas para resolver desacuerdos entre patronos y trabajadores.»",
+                q: "13. El uso prioritario de estas herramientas fomenta en la sociedad:",
+                a: ["El recurso constante a la violencia callejera.", "Una Cultura de Paz y la resolución pacífica de conflictos laborales.", "La imposición autoritaria de la patronal.", "La eliminación de los contratos laborales."],
+                correct: 1
+            },
+            {
+                text: "«El Tribunal Supremo de Elecciones (TSE) de Costa Rica goza de rango constitucional e independencia respecto de los tres Poderes clásicos de la República, por lo que la doctrina nacional lo considera formalmente como:»",
+                q: "14. ¿Cómo es denominado a menudo el TSE por su independencia y relevancia democrática?",
+                a: ["El Cuarto Poder de la República", "Una sala de la Corte Suprema de Justicia", "Un ministerio adscrito al Poder Ejecutivo", "Un comité asesor de la Asamblea Legislativa"],
+                correct: 0
+            },
+            {
+                text: "«El principio de Equidad de Género en el sistema electoral costarricense exige que las nóminas de candidaturas presentadas por los partidos políticos respeten la paridad y la alternancia de sexos.»",
+                q: "15. ¿Qué busca garantizar la regla de 'paridad y alternancia' en las listas electorales?",
+                a: [
+                    "Que solo las mujeres puedan postularse a los puestos parlamentarios.",
+                    "La participación justa y equilibrada de hombres y mujeres en los puestos de elección popular.",
+                    "Que los candidatos jóvenes tengan prioridad sobre los adultos mayores.",
+                    "La reducción del número total de diputados en la Asamblea Legislativa."
+                ],
+                correct: 1
+            },
+            {
+                text: "«El documento 'Declaración Universal de Derechos Humanos' aprobada por la ONU en 1948 establece que todos los seres humanos nacen libres e iguales en dignidad y derechos.»",
+                q: "16. Una característica fundamental de los Derechos Humanos es que son 'Inalienables', lo cual significa que:",
+                a: ["Pueden ser vendidos o comprados con dinero.", "Ninguna persona ni Estado puede quitárselos o renunciar a ellos bajo ninguna circunstancia.", "Solo aplican para las personas mayores de edad.", "Tienen vigencia únicamente en tiempo de paz."],
+                correct: 1
+            },
+            {
+                text: "«El Rendición de Cuentas es el deber ético y legal de los gobernantes y funcionarios públicos de informar, explicar y someter a evaluación su gestión y el uso del presupuesto nacional ante los ciudadanos.»",
+                q: "17. ¿Qué mecanismo constitucional ejerce el presidente de la República cada 2 de mayo ante la Asamblea Legislativa como acto de rendición de cuentas?",
+                a: ["La presentación del Informe de Labores Anual.", "El pago del impuesto sobre la renta.", "El juramento de lealtad a la bandera.", "La promulgación de un decreto de emergencia."],
+                correct: 0
+            },
+            {
+                text: "«La Contraloría General de la República (CGR) es un órgano auxiliar de la Asamblea Legislativa que fiscaliza el uso de los fondos públicos del Estado costarricense.»",
+                q: "18. ¿Cuál es una función directa de la Contraloría General de la República?",
+                a: [
+                    "Aprobar o rechazar las compras licitadas y auditorías de las instituciones públicas.",
+                    "Juzgar delitos penales cometidos por los ciudadanos en la calle.",
+                    "Organizar los desfiles del 15 de septiembre en los cantones.",
+                    "Imprimir los billetes y monedas de circulación nacional."
+                ],
+                correct: 0
+            },
+            {
+                text: "«En la teoría política, el régimen democrático representativo implica que la ciudadanía delega su autoridad de tomar leyes en sus representantes electos (diputados).»",
+                q: "19. Sin embargo, cuando se convoca a un 'Referéndum', la democracia pasa de ser puramente representativa a ser:",
+                a: ["Democracia Directa / Participativa", "Dictadura Militar", "Teocracia Constitucional", "Monarquía Parlamentaria"],
+                correct: 0
+            },
+            {
+                text: "«El valor cívico de la 'Tolerancia' en una sociedad pluricultural y diversa consiste en el respeto y aprecio por las diferencias de opinión, creencia, etnia y cultura entre las personas.»",
+                q: "20. La práctica cotidiana de la tolerancia fortalece el sistema democrático porque:",
+                a: ["Elimina la necesidad de tener leyes escritas.", "Permite la convivencia pacífica y el debate constructivo entre grupos con ideas distintas.", "Obliga a todas las personas a pensar exactamente de la misma manera.", "Impide que se realicen elecciones públicas."],
+                correct: 1
+            }
+        ];
+
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+            preguntasCivica.forEach((p, idx) => {
+                let optionsHTML = '';
+                p.a.forEach((opt, oIdx) => {
+                    optionsHTML += `<label class="options-label"><input type="radio" name="q${idx}" value="${oIdx}"> ${opt}</label>`;
+                });
+                container.innerHTML += `
+                    <div class="question-box">
+                        <div class="text-excerpt">${p.text}</div>
+                        <div class="question-text">${p.q}</div>
+                        ${optionsHTML}
+                    </div>
+                `;
+            });
+        }
+
+        function evaluarQuiz() {
+            let score = 0;
+            let reviewHTML = '';
+            preguntasCivica.forEach((p, idx) => {
+                const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+                const userAns = selected ? parseInt(selected.value) : -1;
+                if (userAns === p.correct) {
+                    score++;
+                } else {
+                    reviewHTML += `
+                        <div class="incorrect-review">
+                            <strong>Falló la pregunta ${idx + 1}:</strong> ${p.q}<br>
+                            <em>Tu respuesta:</em> ${userAns === -1 ? "Sin responder" : p.a[userAns]}<br>
+                            <span style="color: green;"><em>Respuesta correcta:</em> ${p.a[p.correct]}</span>
+                        </div>
+                    `;
+                }
+            });
+
+            const resultCard = document.getElementById('resultCard');
+            resultCard.style.display = 'block';
+            document.getElementById('scoreText').innerHTML = `<strong>Calificación: ${score} / ${preguntasCivica.length}</strong> (${((score/preguntasCivica.length)*100).toFixed(1)}%)`;
+            document.getElementById('reviewContainer').innerHTML = reviewHTML === '' ? '<p style="color:green; font-weight:bold;">¡Felicidades! Excelente nivel de formación cívica.</p>' : '<h3>Revisión de Errores:</h3>' + reviewHTML;
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        window.onload = renderQuestions;
+    </script>
+</body>
+</html>
